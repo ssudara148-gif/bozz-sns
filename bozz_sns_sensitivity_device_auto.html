@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100b20">
+<title>Optimal Sensitivity Settings</title>
+<style>
+:root{--bg:#090611;--panel:#171329;--field:#080711;--muted:#aaa4bb;--pink:#ef168d;--purple:#8b25f4;--track:#302a40}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 45%,#28104b 0%,#10091f 48%,#05040a 100%);font-family:Arial,Helvetica,sans-serif;color:#f7f3ff;display:flex;justify-content:center;align-items:center;padding:18px}
+.phone{width:min(100%,390px);min-height: min(850px, calc(100vh - 36px));padding:13px;border:3px solid #50475e;border-radius:42px;background:linear-gradient(145deg,#1c1730,#0d0a18 65%);box-shadow:0 0 0 5px #08070d,0 20px 65px #000,0 0 35px #8524ed55;position:relative}
+.screen{background:linear-gradient(160deg,#211a3a,#111020 70%);border-radius:29px;min-height:100%;padding:23px 17px 20px;overflow:hidden}
+h1{font-size:18px;text-align:center;margin:0 0 20px;letter-spacing:.3px}
+.field-label{display:block;font-size:13px;color:#e6e0f2;margin:12px 2px 7px}
+select,input[type=text]{width:100%;height:43px;border:1px solid #211d30;border-radius:11px;background:#080711;color:#f7f3ff;padding:0 14px;font-size:14px;outline:none}
+select:focus,input:focus{border-color:#a42bea;box-shadow:0 0 0 2px #a42bea22}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two .field-label{margin-top:13px}
+.toggle,.styles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;cursor:pointer;border:0;color:#f8f4ff}
+.choice{height:44px;border-radius:11px;background:#080711;border:1px solid #211b31;font-size:14px}
+.choice.active,.gradient{background:linear-gradient(110deg,#8727ed,#ed168e);box-shadow:0 4px 15px #a31bce2c}
+.styles{margin-top:2px}
+.styles .choice{height:45px;font-weight:600}
+.generate{width:100%;height:48px;border-radius:12px;margin:18px 0 15px;font-weight:700;font-size:14px}
+.settings{background:#0c0a17;border:1px solid #282039;border-radius:17px;padding:15px 14px 13px}
+.settings h2{font-size:14px;text-align:center;margin:0 0 17px;color:#f15aab}
+.setting{margin:0 0 13px}
+.setting:last-child{margin-bottom:0}
+.setting-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}
+.value{font-variant-numeric:tabular-nums;color:#f5f0ff}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:7px;border-radius:20px;background:var(--track);outline:none;display:block;margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#f4eaff;border:3px solid #c52adf;box-shadow:0 0 8px #c52adf88}
+input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#f4eaff;border:3px solid #c52adf}
+.note{font-size:10px;color:#958da8;text-align:center;margin:13px 0 0;line-height:1.4}
+#activate{margin:14px 0 0;height:46px} button:active{transform:scale(.98)}
+.toast{min-height:16px;text-align:center;color:#e6a5ff;font-size:11px;margin-top:8px}
+@media(max-height:760px){body{align-items:flex-start}.phone{min-height:0}.screen{padding-top:17px}.field-label{margin-top:9px}.generate{margin:13px 0}.setting{margin-bottom:10px}}
+</style>
+</head>
+<body>
+<main class="phone">
+  <section class="screen">
+    <h1>BOZZ SNS SENSITIVITY</h1>
+    <label class="field-label" for="brand">Device Brand</label>
+    <select id="brand">
+      <option>Samsung</option><option>Redmi</option><option>Infinix</option><option>iPhone</option><option>Realme</option><option>OPPO</option><option>Vivo</option><option>Other</option>
+    </select>
+    <label class="field-label" for="model">Device Model</label>
+    <input id="model" type="text" value="Redmi yt" placeholder="Enter exact phone model (e.g. Redmi Note 13)">
+    <div class="two">
+      <div><label class="field-label" for="ram">RAM</label><select id="ram"><option>2 GB</option><option selected>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option></select></div>
+      <div><label class="field-label" for="refresh">Refresh Rate</label><select id="refresh"><option selected>60 Hz</option><option>90 Hz</option><option>120 Hz</option><option>144 Hz</option></select></div>
+    </div>
+    <label class="field-label">Gyroscope</label>
+    <div class="toggle">
+      <button class="choice" data-group="gyro">ON</button>
+      <button class="choice active" data-group="gyro">OFF</button>
+    </div>
+    <label class="field-label">Play Style</label>
+    <div class="styles">
+      <button class="choice active" data-group="style">Headshot</button>
+      <button class="choice" data-group="style">Balanced</button>
+      <button class="choice active" data-group="style">Rush</button>
+      <button class="choice" data-group="style">Long Range</button>
+    </div>
+    <button class="generate gradient" id="generate">Bozz sns 💊</button>
+    <section class="settings">
+      <h2>🎯 Optimize Sensitivity Settings</h2>
+      <div id="sliders">
+        <div class="setting"><div class="setting-head"><label for="general">General</label><span class="value" id="generalValue">200</span></div><input id="general" type="range" min="0" max="200" value="200"></div>
+        <div class="setting"><div class="setting-head"><label for="reddot">Red Dot</label><span class="value" id="reddotValue">150</span></div><input id="reddot" type="range" min="0" max="200" value="150"></div>
+        <div class="setting"><div class="setting-head"><label for="scope2">2X Scope</label><span class="value" id="scope2Value">160</span></div><input id="scope2" type="range" min="0" max="200" value="160"></div>
+        <div class="setting"><div class="setting-head"><label for="scope4">4X Scope</label><span class="value" id="scope4Value">140</span></div><input id="scope4" type="range" min="0" max="200" value="140"></div>
+        <div class="setting"><div class="setting-head"><label for="sniper">Sniper Scope</label><span class="value" id="sniperValue">50</span></div><input id="sniper" type="range" min="0" max="200" value="50"></div>
+        <div class="setting"><div class="setting-head"><label for="freelook">Free Look</label><span class="value" id="freelookValue">80</span></div><input id="freelook" type="range" min="0" max="200" value="80"></div>
+      </div>
+    </section>
+    <div class="toast" id="message" aria-live="polite"></div>
+    <p class="note">Adjust each slider by touching and dragging. Settings are suggestions; test and fine-tune them in your game.</p>
+    <button class="generate gradient" id="activate" type="button">ACTIVATE ✅</button>
+  </section>
+</main>
+<script>
+const groups = document.querySelectorAll('.choice');
+groups.forEach(btn => btn.addEventListener('click', () => {
+  const group = btn.dataset.group;
+  document.querySelectorAll(`.choice[data-group="${group}"]`).forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (group === 'style' || group === 'gyro') applyDeviceSettings(false);
+}));
+
+const sliderIds = ['general','reddot','scope2','scope4','sniper','freelook'];
+document.querySelectorAll('input[type="range"]').forEach(slider => {
+  const output = document.getElementById(slider.id + 'Value');
+  const paint = () => {
+    output.textContent = slider.value;
+    const pct = (Number(slider.value) / Number(slider.max)) * 100;
+    slider.style.background = `linear-gradient(to right,#8d28f1 0%,#eb168d ${pct}%,#302a40 ${pct}%,#302a40 100%)`;
+  };
+  slider.addEventListener('input', paint);
+  paint();
+});
+
+// Baseline values are editable starting points, not guaranteed game outcomes.
+const brandBase = {
+  Samsung: [184,145,150,132,55,78],
+  Redmi:   [190,150,158,138,52,80],
+  Infinix: [194,154,162,142,50,82],
+  iPhone:  [178,140,148,130,58,76],
+  Realme:  [188,148,156,136,54,79],
+  OPPO:    [182,144,151,133,56,77],
+  Vivo:    [185,146,153,135,55,78],
+  Other:   [180,140,150,130,55,75]
+};
+
+const styleAdjust = {
+  Headshot:   [10,12,8,4,-4,2],
+  Balanced:   [0,0,0,0,0,0],
+  Rush:       [8,14,10,5,-7,8],
+  'Long Range':[-8,-10,-5,8,10,-5]
+};
+
+function applyDeviceSettings(showMessage = true) {
+  const brand = document.getElementById('brand').value;
+  const model = document.getElementById('model').value.trim().toLowerCase();
+  const ram = parseInt(document.getElementById('ram').value, 10) || 4;
+  const hz = parseInt(document.getElementById('refresh').value, 10) || 60;
+  const style = document.querySelector('.choice[data-group="style"].active')?.textContent.trim() || 'Headshot';
+  const gyroOn = document.querySelector('.choice[data-group="gyro"].active')?.textContent.trim() === 'ON';
+
+  let values = [...(brandBase[brand] || brandBase.Other)];
+
+  // Small model-family adjustments for commonly entered device names.
+  if (/redmi note|poco|xiaomi/.test(model)) values = values.map((v,i) => v + [2,2,3,2,0,1][i]);
+  if (/galaxy s|s2[0-9]|s2[4-9]|z flip|z fold/.test(model)) values = values.map((v,i) => v + [3,1,2,2,2,1][i]);
+  if (/iphone 1[4-9]|iphone  pro/.test(model)) values = values.map((v,i) => v + [-3,-2,-1,0,2,-1][i]);
+  if (/hot|note|zero|gt/.test(model) && brand === 'Infinix') values = values.map((v,i) => v + [2,1,2,1,0,1][i]);
+
+  // Higher refresh rate and RAM can support slightly quicker starting values.
+  const refreshBoost = hz >= 120 ? 4 : hz >= 90 ? 2 : 0;
+  const ramBoost = ram >= 8 ? 2 : ram <= 3 ? -3 : 0;
+  values = values.map((v,i) => v + refreshBoost + ramBoost);
+
+  const adjustment = styleAdjust[style] || styleAdjust.Headshot;
+  values = values.map((v,i) => v + adjustment[i]);
+
+  // Gyroscope-enabled profiles use a little less touch sensitivity for scoped aim.
+  if (gyroOn) values = values.map((v,i) => v + (i === 0 ? -3 : i === 1 ? -5 : i === 2 ? -7 : i === 3 ? -8 : -4));
+
+  // Keep all generated values within the slider's supported range.
+  values = values.map(v => Math.max(0, Math.min(200, Math.round(v))));
+
+  sliderIds.forEach((id,i) => {
+    const el = document.getElementById(id);
+    el.value = values[i];
+    el.dispatchEvent(new Event('input'));
+  });
+
+  const msg = `${brand} ${document.getElementById('model').value.trim() || 'device'} · ${style} preset applied`;
+  document.getElementById('message').textContent = showMessage ? msg + '. Fine-tune in training mode.' : msg;
+}
+
+document.getElementById('generate').addEventListener('click', () => applyDeviceSettings(true));
+
+// Update the displayed values automatically when the selected phone details change.
+['brand','model','ram','refresh'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener(id === 'model' ? 'input' : 'change', () => applyDeviceSettings(false));
+});
+
+// ACTIVATE confirms the current profile in the page; it does not change Free Fire directly.
+document.getElementById('activate').addEventListener('click', () => {
+  document.getElementById('message').textContent = 'Profile ready ✅ Enter these values manually in Free Fire settings.';
+});
+
+applyDeviceSettings(false);
+</script>
+</body>
+</html>
